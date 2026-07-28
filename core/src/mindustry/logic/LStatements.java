@@ -575,33 +575,9 @@ public class LStatements{
                 b.clicked(() -> showSelectTable(b, (t, hide) -> {
                     Table[] tables = {
                         //items
-                        new Table(i -> {
-                            i.left();
-                            int c = 0;
-                            for(Item item : Vars.content.items()){
-                                if(!item.unlockedNow() || item.hidden) continue;
-                                i.button(new TextureRegionDrawable(item.uiIcon), Styles.flati, iconSmall, () -> {
-                                    stype("@" + item.name);
-                                    hide.run();
-                                }).size(40f);
-
-                                if(++c % 6 == 0) i.row();
-                            }
-                        }),
+                        contentSelectTable(Vars.content.items(), true, this::stype, hide),
                         //liquids
-                        new Table(i -> {
-                            i.left();
-                            int c = 0;
-                            for(Liquid item : Vars.content.liquids()){
-                                if(!item.unlockedNow() || item.hidden) continue;
-                                i.button(new TextureRegionDrawable(item.uiIcon), Styles.flati, iconSmall, () -> {
-                                    stype("@" + item.name);
-                                    hide.run();
-                                }).size(40f);
-
-                                if(++c % 6 == 0) i.row();
-                            }
-                        }),
+                        contentSelectTable(Vars.content.liquids(), true, this::stype, hide),
                         new Table(i -> {
                             i.left();
                             int c = 0;
@@ -2163,33 +2139,9 @@ public class LStatements{
                 b.clicked(() -> showSelectTable(b, (t, hide) -> {
                     Table[] tables = {
                     //items
-                    new Table(i -> {
-                        i.left();
-                        int c = 0;
-                        for(Item item : Vars.content.items()){
-                            if(item.hidden) continue;
-                            i.button(new TextureRegionDrawable(item.uiIcon), Styles.flati, iconSmall, () -> {
-                                stype("@" + item.name);
-                                hide.run();
-                            }).size(40f);
-
-                            if(++c % 6 == 0) i.row();
-                        }
-                    }),
+                    contentSelectTable(Vars.content.items(), false, this::stype, hide),
                     //liquids
-                    new Table(i -> {
-                        i.left();
-                        int c = 0;
-                        for(Liquid item : Vars.content.liquids()){
-                            if(!item.unlockedNow() || item.hidden) continue;
-                            i.button(new TextureRegionDrawable(item.uiIcon), Styles.flati, iconSmall, () -> {
-                                stype("@" + item.name);
-                                hide.run();
-                            }).size(40f);
-
-                            if(++c % 6 == 0) i.row();
-                        }
-                    }),
+                    contentSelectTable(Vars.content.liquids(), true, this::stype, hide),
                     //sensors
                     new Table(i -> {
                         for(LAccess property : LAccess.settable){

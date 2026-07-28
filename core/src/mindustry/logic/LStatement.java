@@ -6,10 +6,12 @@ import arc.graphics.*;
 import arc.math.*;
 import arc.scene.*;
 import arc.scene.actions.*;
+import arc.scene.style.*;
 import arc.scene.ui.*;
 import arc.scene.ui.layout.*;
 import arc.struct.*;
 import arc.util.*;
+import mindustry.ctype.*;
 import mindustry.gen.*;
 import mindustry.graphics.*;
 import mindustry.logic.LCanvas.*;
@@ -276,6 +278,27 @@ public abstract class LStatement{
         }).pad(0f).top().scrollX(false);
 
         t.pack();
+    }
+
+    /**
+     * Builds a grid of content icon buttons. Each button, when clicked, passes {@code "@" + content.name}
+     * to {@code selected} and runs {@code hide}.
+     * @param requireUnlocked if true, locked content is skipped in addition to hidden content.
+     */
+    protected static Table contentSelectTable(Seq<? extends UnlockableContent> content, boolean requireUnlocked, Cons<String> selected, Runnable hide){
+        return new Table(i -> {
+            i.left();
+            int c = 0;
+            for(UnlockableContent item : content){
+                if((requireUnlocked && !item.unlockedNow()) || item.isHidden()) continue;
+                i.button(new TextureRegionDrawable(item.uiIcon), Styles.flati, iconSmall, () -> {
+                    selected.get("@" + item.name);
+                    hide.run();
+                }).size(40f);
+
+                if(++c % 6 == 0) i.row();
+            }
+        });
     }
 
     public void afterRead(){}
