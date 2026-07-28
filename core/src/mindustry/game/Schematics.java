@@ -579,7 +579,10 @@ public class Schematics implements Loadable{
             //try to read the categories, but skip if it fails
             try{
                 labels = JsonIO.read(String[].class, map.get("labels", "[]"));
-            }catch(Exception ignored){}
+            }catch(Exception e){
+                //labels are optional metadata, so this is non-fatal, but log it for diagnostics
+                Log.debug("Failed to read schematic labels: @", e.getMessage());
+            }
 
             IntMap<Block> blocks = new IntMap<>();
             int length = stream.readUnsignedByte();

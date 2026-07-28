@@ -336,8 +336,10 @@ public final class FogControl implements CustomChunk{
                     }
 
                     updateStatic();
-                    //ignore, don't want to crash this thread
-                }catch(Exception e){}
+                }catch(Exception e){
+                    //don't crash this thread, but surface the error instead of swallowing it silently
+                    Log.err("Error updating static fog", e);
+                }
             }
         }
     }
