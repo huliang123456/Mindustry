@@ -163,7 +163,8 @@ public class Menus{
 
     @Remote(variants = Variant.both)
     public static void openURI(String uri){
-        if(uri == null) return;
+        //only web links may be opened; other schemes can launch local applications or file handlers
+        if(uri == null || !(uri.startsWith("http://") || uri.startsWith("https://"))) return;
 
         ui.showConfirm(Core.bundle.format("linkopen", uri), () -> Core.app.openURI(uri));
     }

@@ -36,6 +36,14 @@ import static mindustry.Vars.*;
 @SuppressWarnings("unused")
 @TypeIOHandler
 public class TypeIO{
+    /** Maximum length of an array read from a stream. Prevents malformed data from allocating arbitrary amounts of memory. */
+    public static final int maxArrayLength = 1024 * 512;
+
+    /** @return the length, if it is a valid array length; throws an exception otherwise. */
+    public static int checkLength(int length){
+        if(length < 0 || length > maxArrayLength) throw new IllegalArgumentException("Invalid array length: " + length);
+        return length;
+    }
 
     public static void writeObject(Writes write, Object object){
         if(object == null){
@@ -157,7 +165,7 @@ public class TypeIO{
             case 4 -> readString(read);
             case 5 -> mapper == null ? content.getByID(ContentType.all[read.b()], read.s()) : mapper.get(ContentType.all[read.b()], read.s());
             case 6 -> {
-                short length = read.s();
+                int length = checkLength(read.s());
                 IntSeq arr = new IntSeq(length);
                 for(int i = 0; i < length; i ++) arr.add(read.i());
                 yield arr;
@@ -175,7 +183,7 @@ public class TypeIO{
             case 12 -> !box ? world.build(read.i()) : new BuildingBox(read.i());
             case 13 -> LAccess.all[read.s()];
             case 14 -> {
-                int blen = read.i();
+                int blen = checkLength(read.i());
                 byte[] bytes = new byte[blen];
                 read.b(bytes);
                 yield bytes;
@@ -186,7 +194,7 @@ public class TypeIO{
                 yield null;
             }
             case 16 -> {
-                int boollen = read.i();
+                int boollen = checkLength(read.i());
                 boolean[] bools = new boolean[boollen];
                 for(int i = 0; i < boollen; i ++) bools[i] = read.bool();
                 yield bools;
@@ -202,7 +210,7 @@ public class TypeIO{
             case 20 -> Team.all[read.ub()];
             case 21 -> readInts(read);
             case 22 -> {
-                int objlen = read.i();
+                int objlen = checkLength(read.i());
                 Object[] objs = new Object[objlen];
                 for(int i = 0; i < objlen; i++) objs[i] = readObject(read, box, mapper);
                 yield objs;
@@ -1022,7 +1030,7 @@ public class TypeIO{
     }
 
     public static byte[] readBytes(Reads read){
-        short length = read.s();
+        int length = checkLength(read.s());
         return read.b(new byte[length]);
     }
 
@@ -1034,7 +1042,7 @@ public class TypeIO{
     }
 
     public static int[] readInts(Reads read){
-        short length = read.s();
+        int length = checkLength(read.s());
         int[] out = new int[length];
         for(int i = 0; i < length; i++){
             out[i] = read.i();

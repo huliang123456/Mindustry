@@ -585,13 +585,27 @@ public class SettingsMenuDialog extends BaseDialog{
         //purge existing tmp data, keep everything else
         tmpDirectory.deleteDirectory();
 
-        zipped.walk(f -> f.copyTo(base.child(f.path())));
+        zipped.walk(f -> f.copyTo(resolveImported(base, f.path())));
         dest.delete();
 
         //clear old data
         settings.clear();
         //load data so it's saved on exit
         settings.load();
+    }
+
+    /** Resolves a path from imported data, making sure it cannot escape the destination directory. */
+    private static Fi resolveImported(Fi base, String path){
+        Fi result = base.child(path);
+        try{
+            String baseCanonical = base.file().getCanonicalPath() + File.separator;
+            if(!result.file().getCanonicalPath().startsWith(baseCanonical)){
+                throw new IllegalArgumentException("Invalid path in save data: " + path);
+            }
+        }catch(IOException e){
+            throw new ArcRuntimeException(e);
+        }
+        return result;
     }
 
     private void back(){
