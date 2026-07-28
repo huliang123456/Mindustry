@@ -385,10 +385,12 @@ public class MapGenerateDialog extends BaseDialog{
 
     void apply(){
         if(result != null){
-            //ignore errors yay
             try{
                 result.get();
-            }catch(Exception e){}
+            }catch(Exception e){
+                //don't propagate: applying is best-effort, but the error should still be visible
+                Log.err("Error applying generated map", e);
+            }
         }
 
         buffer1 = null;
