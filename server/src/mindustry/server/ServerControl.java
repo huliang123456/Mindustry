@@ -1231,7 +1231,14 @@ public class ServerControl implements ApplicationListener{
             socketThread = new Thread(() -> {
                 try{
                     serverSocket = new ServerSocket();
-                    serverSocket.bind(new InetSocketAddress(Config.socketInputAddress.string(), Config.socketInputPort.num()));
+                    InetSocketAddress address = new InetSocketAddress(Config.socketInputAddress.string(), Config.socketInputPort.num());
+
+                    //the command socket has no authentication whatsoever; anyone that can reach it has full control of the server
+                    if(address.getAddress() == null || !address.getAddress().isLoopbackAddress()){
+                        warn("The command socket is bound to '@', which is not a local address. Anyone that can reach this port has unauthenticated control over this server.", Config.socketInputAddress.string());
+                    }
+
+                    serverSocket.bind(address);
                     while(true){
                         Socket client = serverSocket.accept();
                         info("&lkReceived command socket connection: &fi@", serverSocket.getLocalSocketAddress());
